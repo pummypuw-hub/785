@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快乐美发师 - Happy Hair Salon</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', cursive, sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffecd2 50%, #fccb90 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            color: #ff6b9d;
+            font-size: 2.5rem;
+            text-shadow: 3px 3px 0px #fff, 5px 5px 10px rgba(255, 107, 157, 0.3);
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .tools-panel {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(255, 107, 157, 0.2);
+            min-width: 200px;
+            max-width: 300px;
+            border: 4px solid #ffb3d1;
+        }
+
+        .tools-panel h2 {
+            color: #ff6b9d;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .tool-category {
+            margin-bottom: 20px;
+        }
+
+        .tool-category h3 {
+            color: #ff8fab;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            padding-left: 5px;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .tool-btn {
+            font-size: 2rem;
+            background: linear-gradient(145deg, #fff0f5, #ffe4ec);
+            border: 3px solid #ffb3d1;
+            border-radius: 15px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tool-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(255, 107, 157, 0.4);
+            border-color: #ff6b9d;
+        }
+
+        .tool-btn.active {
+            background: linear-gradient(145deg, #ff6b9d, #ff8fab);
+            border-color: #ff4081;
+            transform: scale(1.1);
+            box-shadow: 0 5px 20px rgba(255, 64, 129, 0.4);
+        }
+
+        .tool-btn span {
+            font-size: 0.7rem;
+            color: #ff6b9d;
+        }
+
+        .tool-btn.active span {
+            color: white;
+        }
+
+        .color-picker {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .color-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 3px solid white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .color-btn:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .color-btn.active {
+            border-color: #ff6b9d;
+            transform: scale(1.2);
+            box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.5);
+        }
+
+        .character-panel {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(255, 107, 157, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 4px solid #ffb3d1;
+            min-width: 350px;
+        }
+
+        .character-area {
+            position: relative;
+            width: 300px;
+            height: 400px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .character {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+
+        .character:hover {
+            transform: scale(1.02);
+        }
+
+        .hair-container {
+            position: relative;
+            width: 200px;
+            height: 180px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 2;
+        }
+
+        .hair {
+            position: absolute;
+            bottom: 0;
+            transition: all 0.5s ease;
+        }
+
+        .accessory {
+            position: absolute;
+            top: -20px;
+            font-size: 3rem;
+            z-index: 3;
+            transition: all 0.3s ease;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(5deg); }
+        }
+
+        .face {
+            width: 150px;
+            height: 180px;
+            background: linear-gradient(180deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 50% 50% 45% 45%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset -5px -5px 20px rgba(0,0,0,0.1), 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .eyes {
+            display: flex;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .eye {
+            width: 25px;
+            height: 30px;
+            background: #333;
+            border-radius: 50%;
+            position: relative;
+            animation: blink 4s infinite;
+        }
+
+        .eye::before {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            top: 5px;
+            left: 5px;
+        }
+
+        @keyframes blink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+
+        .cheeks {
+            display: flex;
+            gap: 70px;
+            margin-top: 10px;
+        }
+
+        .cheek {
+            width: 25px;
+            height: 15px;
+            background: rgba(255, 150, 150, 0.5);
+            border-radius: 50%;
+        }
+
+        .mouth {
+            width: 40px;
+            height: 20px;
+            border: 3px solid #333;
+            border-top: none;
+            border-radius: 0 0 50% 50%;
+            margin-top: 10px;
+        }
+
+        .body {
+            width: 180px;
+            height: 120px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border-radius: 50% 50% 30% 30%;
+            margin-top: -20px;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .action-btn {
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-family: inherit;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-reset {
+            background: linear-gradient(145deg, #ff9a9e, #fecfef);
+            color: #fff;
+        }
+
+        .btn-random {
+            background: linear-gradient(145deg, #a18cd1, #fbc2eb);
+            color: #fff;
+        }
+
+        .btn-finish {
+            background: linear-gradient(145deg, #84fab0, #8fd3f4);
+            color: #fff;
+        }
+
+        .presets-panel {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 30px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(255, 107, 157, 0.2);
+            min-width: 200px;
+            max-width: 300px;
+            border: 4px solid #ffb3d1;
+        }
+
+        .presets-panel h2 {
+            color: #ff6b9d;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .preset-btn {
+            background: linear-gradient(145deg, #fff0f5, #ffe4ec);
+            border: 3px solid #ffb3d1;
+            border-radius: 20px;
+            padding: 15px 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preset-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 107, 157, 0.4);
+            border-color: #ff6b9d;
+        }
+
+        .preset-icon {
+            font-size: 2.5rem;
+        }
+
+        .preset-name {
+            font-size: 0.85rem;
+            color: #ff6b9d;
+            font-weight: bold;
+        }
+
+        .status-bar {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            color: #ff6b9d;
+            font-size: 1rem;
+            text-align: center;
+            border: 2px solid #ffb3d1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #ffeef8 0%, #ffecd2 100%);
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border: 5px solid #ffb3d1;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content h2 {
+            color: #ff6b9d;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .modal-preview {
+            font-size: 5rem;
+            margin: 20px 0;
+            animation: bounce 1s infinite;
+        }
+
+        .close-modal {
+            margin-top: 20px;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: linear-gradient(145deg, #ff6b9d, #ff8fab);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .close-modal:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 107, 157, 0.5);
+        }
+
+        .sparkle {
+            position: fixed;
+            pointer-events: none;
+            font-size: 1.5rem;
+            animation: sparkleAnim 1s ease forwards;
+            z-index: 999;
+        }
+
+        @keyframes sparkleAnim {
+            0% { opacity: 1; transform: scale(0) translateY(0) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1) translateY(-30px) rotate(180deg); }
+            100% { opacity: 0; transform: scale(0) translateY(-60px) rotate(360deg); }
+        }
+
+        .click-effect {
+            position: absolute;
+            border: 3px solid #ff6b9d;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            transform: translate(-50%, -50%);
+            animation: ripple 0.6s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes ripple {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(2); opacity: 0; }
+        }
+
+        @media (max-width: 900px) {
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .tools-panel, .presets-panel {
+                max-width: 350px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>🎀 快乐美发师 🎀</h1>
+    
+    <div class="game-container">
+        <!-- 工具栏 -->
+        <div class="tools-panel">
+            <h2>🛠️ 美发工具</h2>
+            
+            <div class="tool-category">
+                <h3>基础工具</h3>
+                <div class="tools-grid">
+                    <button class="tool-btn" data-tool="comb" onclick="selectTool('comb')">
+                        <span>🪮</span>
+                        <span>梳子</span>
+                    </button>
+                    <button class="tool-btn" data-tool="scissors" onclick="selectTool('scissors')">
+                        <span>✂️</span>
+                        <span>剪刀</span>
+                    </button>
+                    <button class="tool-btn" data-tool="curl" onclick="selectTool('curl')">
+                        <span>🌀</span>
+                        <span>卷发棒</span>
+                    </button>
+                    <button class="tool-btn" data-tool="dryer" onclick="selectTool('dryer')">
+                        <span>💨</span>
+                        <span>吹风机</span>
+                    </button>
+                    <button class="tool-btn" data-tool="dye" onclick="selectTool('dye')">
+                        <span>🎨</span>
+                        <span>染发</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="tool-category" id="color-category" style="display: none;">
+                <h3>🎨 选择颜色</h3>
+                <div class="color-picker">
+                    <button class="color-btn" data-color="#4a3728" style="background: #4a3728;" onclick="selectColor('#4a3728')"></button>
+                    <button class="color-btn" data-color="#8B4513" style="background: #8B4513;" onclick="selectColor('#8B4513')"></button>
+                    <button class="color-btn" data-color="#D2691E" style="background: #D2691E;" onclick="selectColor('#D2691E')"></button>
+                    <button class="color-btn" data-color="#FFD700" style="background: #FFD700;" onclick="selectColor('#FFD700')"></button>
+                    <button class="color-btn" data-color="#FF69B4" style="background: #FF69B4;" onclick="selectColor('#FF69B4')"></button>
+                    <button class="color-btn" data-color="#FF6347" style="background: #FF6347;" onclick="selectColor('#FF6347')"></button>
+                    <button class="color-btn" data-color="#9370DB" style="background: #9370DB;" onclick="selectColor('#9370DB')"></button>
+                    <button class="color-btn" data-color="#87CEEB" style="background: #87CEEB;" onclick="selectColor('#87CEEB')"></button>
+                </div>
+            </div>
+
+            <div class="tool-category">
+                <h3>💎 发饰</h3>
+                <div class="tools-grid">
+                    <button class="tool-btn" data-tool="bow" onclick="selectAccessory('🎀', 'bow')">
+                        <span>🎀</span>
+                        <span>蝴蝶结</span>
+                    </button>
+                    <button class="tool-btn" data-tool="crown" onclick="selectAccessory('👑', 'crown')">
+                        <span>👑</span>
+                        <span>皇冠</span>
+                    </button>
+                    <button class="tool-btn" data-tool="flower" onclick="selectAccessory('🌸', 'flower')">
+                        <span>🌸</span>
+                        <span>花朵</span>
+                    </button>
+                    <button class="tool-btn" data-tool="hat" onclick="selectAccessory('🎩', 'hat')">
+                        <span>🎩</span>
+                        <span>礼帽</span>
+                    </button>
+                    <button class="tool-btn" data-tool="sunglasses" onclick="selectAccessory('🕶️', 'sunglasses')">
+                        <span>🕶️</span>
+                        <span>墨镜</span>
+                    </button>
+                    <button class="tool-btn" data-tool="headband" onclick="selectAccessory('🧢', 'headband')">
+                        <span>🧢</span>
+                        <span>帽子</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 角色区域 -->
+        <div class="character-panel">
+            <div class="character-area" id="characterArea" onclick="applyTool(event)">
+                <div class="character">
+                    <div class="hair-container">
+                        <div class="hair" id="hair">
+                            <svg width="200" height="180" viewBox="0 0 200 180">
+                                <path id="hairPath" d="M100,10 Q30,10 20,70 Q10,140 40,170 L160,170 Q190,140 180,70 Q170,10 100,10" 
+                                      fill="#4a3728" stroke="#3a2718" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <div class="accessory" id="accessory" style="display: none;"></div>
+                    </div>
+                    <div class="face">
+                        <div class="eyes">
+                            <div class="eye"></div>
+                            <div class="eye"></div>
+                        </div>
+                        <div class="cheeks">
+                            <div class="cheek"></div>
+                            <div class="cheek"></div>
+                        </div>
+                        <div class="mouth"></div>
+                    </div>
+                    <div class="body"></div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-btn btn-reset" onclick="resetHair()">
+                    🔄 重置
+                </button>
+                <button class="action-btn btn-random" onclick="randomStyle()">
+                    🎲 随机造型
+                </button>
+                <button class="action-btn btn-finish" onclick="finishStyle()">
+                    📸 完成拍照
+                </button>
+            </div>
+
+            <div class="status-bar" id="statusBar">
+                👋 选择一个工具开始美发吧！
+            </div>
+        </div>
+
+        <!-- 预设发型 -->
+        <div class="presets-panel">
+            <h2>💇‍♀️ 预设发型</h2>
+            <div class="presets-grid">
+                <button class="preset-btn" onclick="applyPreset('longStraight')">
+                    <span class="preset-icon">👩‍🦰</span>
+                    <span class="preset-name">长发直发</span>
+                </button>
+                <button class="preset-btn" onclick="applyPreset('longCurly')">
+                    <span class="preset-icon">👩‍🦱</span>
+                    <span class="preset-name">长卷发</span>
+                </button>
+                <button class="preset-btn" onclick="applyPreset('bob')">
+                    <span class="preset-icon">👩</span>
+                    <span class="preset-name">波波头</span>
+                </button>
+                <button class="preset-btn" onclick="applyPreset('pixie')">
+                    <span class="preset-icon">👩‍🦲</span>
+                    <span class="preset-name">精灵短发</span>
+                </button>
+                <button class="preset-btn" onclick="applyPreset('ponytail')">
+                    <span class="preset-icon">🧒</span>
+                    <span class="preset-name">马尾辫</span>
+                </button>
+                <button class="preset-btn" onclick="applyPreset('braid')">
+                    <span class="preset-icon">👧</span>
+                    <span class="preset-name">麻花辫</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 完成弹窗 -->
+    <div class="modal" id="finishModal">
+        <div class="modal-content">
+            <h2>🎉 造型完成！</h2>
+            <div class="modal-preview" id="modalPreview">👩‍🦰</div>
+            <p style="color: #ff6b9d; font-size: 1.2rem;">太漂亮了！你的顾客非常满意！</p>
+            <button class="close-modal" onclick="closeModal()">继续游戏</button>
+        </div>
+    </div>
+
+    <script>
+        let currentTool = null;
+        let currentColor = '#4a3728';
+        let currentAccessory = null;
+        let hairStyle = {
+            length: 100,
+            curl: 0,
+            color: '#4a3728',
+            style: 'longStraight',
+            volume: 100
+        };
+
+        const presets = {
+            longStraight: {
+                path: 'M100,10 Q30,10 20,70 Q10,140 40,170 L160,170 Q190,140 180,70 Q170,10 100,10',
+                color: '#4a3728',
+                curl: 0,
+                length: 100,
+                emoji: '👩‍🦰'
+            },
+            longCurly: {
+                path: 'M100,10 Q25,10 15,60 Q5,100 25,140 Q35,160 50,170 Q70,175 100,175 Q130,175 150,170 Q165,160 175,140 Q195,100 185,60 Q175,10 100,10',
+                color: '#8B4513',
+                curl: 100,
+                length: 100,
+                emoji: '👩‍🦱'
+            },
+            bob: {
+                path: 'M100,10 Q35,10 25,50 Q15,80 35,100 L165,100 Q185,80 175,50 Q165,10 100,10',
+                color: '#D2691E',
+                curl: 0,
+                length: 60,
+                emoji: '👩'
+            },
+            pixie: {
+                path: 'M100,20 Q45,20 35,45 Q30,60 50,75 L150,75 Q170,60 165,45 Q155,20 100,20',
+                color: '#FFD700',
+                curl: 0,
+                length: 30,
+                emoji: '👩‍🦲'
+            },
+            ponytail: {
+                path: 'M100,5 Q40,5 30,40 Q25,60 40,80 Q60,90 100,90 Q140,90 160,80 Q175,60 170,40 Q160,5 100,5 M100,5 Q110,0 115,5 Q120,15 130,25 Q140,40 135,55 Q130,70 115,75 L85,75 Q70,70 65,55 Q60,40 70,25 Q80,15 85,5 Q90,0 100,5',
+                color: '#4a3728',
+                curl: 0,
+                length: 50,
+                emoji: '🧒'
+            },
+            braid: {
+                path: 'M100,10 Q35,10 25,50 Q20,80 30,120 Q40,150 60,165 Q80,175 100,175 Q120,175 140,165 Q160,150 170,120 Q180,80 175,50 Q165,10 100,10',
+                color: '#9370DB',
+                curl: 50,
+                length: 100,
+                emoji: '👧'
+            }
+        };
+
+        const colors = ['#4a3728', '#8B4513', '#D2691E', '#FFD700', '#FF69B4', '#FF6347', '#9370DB', '#87CEEB'];
+        const accessories = ['🎀', '👑', '🌸', '🎩', '🕶️', '🧢'];
+
+        function selectTool(tool) {
+            currentTool = tool;
+            currentAccessory = null;
+
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            const activeBtn = document.querySelector(`[data-tool="${tool}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+
+            const colorCategory = document.getElementById('color-category');
+            if (tool === 'dye') {
+                colorCategory.style.display = 'block';
+            } else {
+                colorCategory.style.display = 'none';
+            }
+
+            updateStatus(getToolMessage(tool));
+            createSparkle(activeBtn);
+        }
+
+        function selectColor(color) {
+            currentColor = color;
+
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            const activeBtn = document.querySelector(`[data-color="${color}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+
+            updateStatus(`已选择 ${getColorName(color)} 染发剂，点击头发应用！`);
+        }
+
+        function selectAccessory(emoji, type) {
+            currentTool = 'accessory';
+            currentAccessory = emoji;
+
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            const activeBtn = document.querySelector(`[data-tool="${type}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+
+            document.getElementById('color-category').style.display = 'none';
+            updateStatus(`已选择 ${emoji} 发饰，点击头发佩戴！`);
+            createSparkle(activeBtn);
+        }
+
+        function applyTool(event) {
+            if (!currentTool) {
+                updateStatus('请先选择一个工具！');
+                return;
+            }
+
+            createClickEffect(event);
+            createSparkles(event.clientX, event.clientY);
+
+            const hairPath = document.getElementById('hairPath');
+            const accessory = document.getElementById('accessory');
+
+            switch (currentTool) {
+                case 'comb':
+                    hairStyle.curl = Math.max(0, hairStyle.curl - 20);
+                    hairStyle.volume = Math.min(120, hairStyle.volume + 10);
+                    updateHair();
+                    updateStatus('🪮 梳子梳理中...头发更顺了！');
+                    break;
+
+                case 'scissors':
+                    hairStyle.length = Math.max(30, hairStyle.length - 15);
+                    updateHair();
+                    updateStatus('✂️ 咔嚓咔嚓...头发剪短了！');
+                    break;
+
+                case 'curl':
+                    hairStyle.curl = Math.min(100, hairStyle.curl + 25);
+                    updateHair();
+                    updateStatus('🌀 滋滋滋...头发变卷了！');
+                    break;
+
+                case 'dryer':
+                    hairStyle.volume = Math.min(130, hairStyle.volume + 15);
+                    updateHair();
+                    updateStatus('💨 呼呼呼...头发更蓬松了！');
+                    break;
+
+                case 'dye':
+                    hairStyle.color = currentColor;
+                    updateHair();
+                    updateStatus(`🎨 染发完成！变成 ${getColorName(currentColor)} 了！`);
+                    break;
+
+                case 'accessory':
+                    accessory.textContent = currentAccessory;
+                    accessory.style.display = 'block';
+                    updateStatus(`${currentAccessory} 发饰佩戴完成！太可爱了！`);
+                    break;
+            }
+        }
+
+        function updateHair() {
+            const hairPath = document.getElementById('hairPath');
+            const baseStyle = presets[hairStyle.style] || presets.longStraight;
+
+            let path = baseStyle.path;
+            if (hairStyle.length < 80) {
+                const scale = hairStyle.length / 100;
+                path = adjustPathLength(path, scale);
+            }
+
+            if (hairStyle.curl > 50) {
+                path = presets.longCurly.path;
+            }
+
+            hairPath.setAttribute('d', path);
+            hairPath.setAttribute('fill', hairStyle.color);
+
+            const hairElement = document.getElementById('hair');
+            const scale = 0.8 + (hairStyle.volume / 100) * 0.4;
+            hairElement.style.transform = `scale(${scale})`;
+        }
+
+        function adjustPathLength(path, scale) {
+            const numbers = path.match(/(\d+\.?\d*)/g);
+            if (!numbers) return path;
+
+            let result = path;
+            numbers.forEach(num => {
+                const n = parseFloat(num);
+                if (n > 50) {
+                    const adjusted = 50 + (n - 50) * scale;
+                    result = result.replace(new RegExp(`\\b${num}\\b`), adjusted.toFixed(1));
+                }
+            });
+            return result;
+        }
+
+        function applyPreset(presetName) {
+            const preset = presets[presetName];
+            if (!preset) return;
+
+            hairStyle.style = presetName;
+            hairStyle.length = preset.length;
+            hairStyle.curl = preset.curl;
+            hairStyle.color = preset.color;
+            hairStyle.volume = 100;
+
+            document.getElementById('accessory').style.display = 'none';
+            updateHair();
+            updateStatus(`✨ 已应用 ${getPresetName(presetName)}！`);
+
+            const presetBtn = event.target.closest('.preset-btn');
+            createSparkle(presetBtn);
+        }
+
+        function resetHair() {
+            hairStyle = {
+                length: 100,
+                curl: 0,
+                color: '#4a3728',
+                style: 'longStraight',
+                volume: 100
+            };
+
+            document.getElementById('accessory').style.display = 'none';
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            currentTool = null;
+            currentAccessory = null;
+
+            updateHair();
+            updateStatus('🔄 已恢复原始发型！');
+        }
+
+        function randomStyle() {
+            const styleKeys = Object.keys(presets);
+            const randomStyle = styleKeys[Math.floor(Math.random() * styleKeys.length)];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            const randomAccessory = Math.random() > 0.5 ? accessories[Math.floor(Math.random() * accessories.length)] : null;
+
+            hairStyle = {
+                ...presets[randomStyle],
+                style: randomStyle,
+                volume: 80 + Math.random() * 40,
+                color: randomColor
+            };
+
+            const accessoryElement = document.getElementById('accessory');
+            if (randomAccessory) {
+                accessoryElement.textContent = randomAccessory;
+                accessoryElement.style.display = 'block';
+            } else {
+                accessoryElement.style.display = 'none';
+            }
+
+            updateHair();
+            updateStatus('🎲 随机造型完成！看看喜欢吗？');
+
+            const characterArea = document.getElementById('characterArea');
+            const rect = characterArea.getBoundingClientRect();
+            createSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 15);
+        }
+
+        function finishStyle() {
+            const modal = document.getElementById('finishModal');
+            const preview = document.getElementById('modalPreview');
+
+            let emoji = '👩';
+            if (hairStyle.curl > 50) {
+                emoji = '👩‍🦱';
+            } else if (hairStyle.length < 40) {
+                emoji = '👩‍🦲';
+            } else if (hairStyle.color === '#FF69B4' || hairStyle.color === '#9370DB') {
+                emoji = '👩‍🎤';
+            }
+
+            preview.textContent = emoji;
+            modal.classList.add('show');
+
+            updateStatus('📸 造型完成！顾客超级满意！');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('finishModal');
+            modal.classList.remove('show');
+        }
+
+        function updateStatus(message) {
+            const statusBar = document.getElementById('statusBar');
+            statusBar.textContent = message;
+            statusBar.style.animation = 'none';
+            statusBar.offsetHeight;
+            statusBar.style.animation = 'bounce 0.5s ease';
+        }
+
+        function getToolMessage(tool) {
+            const messages = {
+                comb: '🪮 已选择梳子，点击头发梳理！',
+                scissors: '✂️ 已选择剪刀，点击头发修剪！',
+                curl: '🌀 已选择卷发棒，点击头发卷发！',
+                dryer: '💨 已选择吹风机，点击头发吹干造型！',
+                dye: '🎨 已选择染发剂，选择颜色后点击头发！'
+            };
+            return messages[tool] || '选择一个工具开始吧！';
+        }
+
+        function getColorName(color) {
+            const colorNames = {
+                '#4a3728': '深棕色',
+                '#8B4513': '咖啡色',
+                '#D2691E': '金棕色',
+                '#FFD700': '金黄色',
+                '#FF69B4': '粉红色',
+                '#FF6347': '番茄红',
+                '#9370DB': '薰衣草紫',
+                '#87CEEB': '天蓝色'
+            };
+            return colorNames[color] || '彩色';
+        }
+
+        function getPresetName(name) {
+            const names = {
+                longStraight: '长发直发',
+                longCurly: '长卷发',
+                bob: '波波头',
+                pixie: '精灵短发',
+                ponytail: '马尾辫',
+                braid: '麻花辫'
+            };
+            return names[name] || name;
+        }
+
+        function createClickEffect(event) {
+            const effect = document.createElement('div');
+            effect.className = 'click-effect';
+            effect.style.left = event.clientX + 'px';
+            effect.style.top = event.clientY + 'px';
+            document.body.appendChild(effect);
+
+            setTimeout(() => {
+                effect.remove();
+            }, 600);
+        }
+
+        function createSparkles(x, y, count = 5) {
+            const sparkleEmojis = ['✨', '⭐', '💫', '🌟', '💖', '💕'];
+
+            for (let i = 0; i < count; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.textContent = sparkleEmojis[Math.floor(Math.random() * sparkleEmojis.length)];
+                sparkle.style.left = (x + (Math.random() - 0.5) * 100) + 'px';
+                sparkle.style.top = (y + (Math.random() - 0.5) * 100) + 'px';
+                sparkle.style.animationDelay = (Math.random() * 0.3) + 's';
+                document.body.appendChild(sparkle);
+
+                setTimeout(() => {
+                    sparkle.remove();
+                }, 1000);
+            }
+        }
+
+        function createSparkle(element) {
+            if (!element) return;
+            const rect = element.getBoundingClientRect();
+            createSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 3);
+        }
+
+        updateHair();
+    </script>
+</body>
+</html>
